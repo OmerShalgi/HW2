@@ -169,7 +169,29 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader reader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        String line = reader.readLine();
+        int vocabSize = Integer.parseInt(line.split(" ")[0]);
+        mVocabulary = new String[vocabSize];
+        for (int i = 0; i < vocabSize; i++) {
+            line = reader.readLine();
+            String[] parts = line.split(",");
+            int index = Integer.parseInt(parts[0]);
+            String word = parts[1];
+            mVocabulary[index] = word;
+        }
+        reader.close();
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        mBigramCounts = new int[vocabSize][vocabSize];
+        while ((line = bufferedReader.readLine()) != null){
+            String[] parts = line.split(":");
+            String[] indices = parts[0].split(",");
+            int index1 = Integer.parseInt(indices[0]);
+            int index2 = Integer.parseInt(indices[1]);
+            int count = Integer.parseInt(parts[1]);
+            mBigramCounts[index1][index2] = count;
+        }
+        bufferedReader.close();
     }
 
     /*
@@ -179,8 +201,21 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence == null || sentence.isEmpty()) {
+            return true;
+        }
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND;
+        }
+        for (int i = 0; i < words.length - 1; i++){
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
+                return false;
+            }
+        }
+        
+
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
