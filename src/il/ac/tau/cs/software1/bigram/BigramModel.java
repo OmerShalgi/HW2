@@ -122,6 +122,7 @@ public class BigramModel {
                 prevIndex = ELEMENT_NOT_FOUND;
                 continue;
             }
+            prevIndex = ELEMENT_NOT_FOUND; // Reset prevIndex at the start of each new line
             String[] tokens = line.split("\\s+");
             for (String token : tokens) {
                 String normalized = normalizeWord(token);
